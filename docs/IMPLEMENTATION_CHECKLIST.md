@@ -3,60 +3,67 @@
 ## Status Legend
 - [ ] Not started
 - [~] In progress
-- [x] Completed
+- [x] Completed (code-level)
+- [V] Verified with live credentials/deployment
 - [!] Blocked / needs external credentials
 
 ## Phase 1: Foundation
-- [~] Project scaffold (Next.js, TS, Tailwind, ESLint)
-- [ ] Environment validation (`.env.example`, runtime config)
-- [ ] Supabase client setup (browser/server/service role separation)
-- [ ] Database migrations and seed scripts
-- [ ] Auth (sign-in, sign-out, password recovery, profile/org bootstrap)
-- [ ] RBAC and permission middleware
+- [x] Project scaffold (Next.js, TS, Tailwind, ESLint, Vitest/Playwright config)
+- [x] Environment validation (`.env.example`, `src/lib/env.ts`)
+- [x] Supabase client setup (browser/server/admin/middleware)
+- [x] Database migrations and seed scripts
+- [~] Auth (sign-in route, session middleware; password recovery/OAuth/onboarding incomplete)
+- [~] RBAC and permission middleware (role checks in tools/APIs; full admin UX incomplete)
 
 ## Phase 2: Core Data & Knowledge
-- [ ] Normalized schema with RLS on tenant-sensitive tables
-- [ ] Seeded manufacturing demo data
-- [ ] Document ingestion pipeline (upload, extract, chunk, embed, index)
-- [ ] Hybrid retrieval (pgvector + FTS + metadata filters)
-- [ ] Grounded answers with citations
+- [x] Normalized schema with RLS policies defined in migrations
+- [!] RLS/tenant isolation verified on live Supabase
+- [x] Seeded manufacturing demo data (SQL)
+- [~] Document ingestion pipeline (upload endpoint + txt/md/csv extraction/chunk/embed; PDF/DOCX/reprocess/archive/delete incomplete)
+- [x] Hybrid retrieval RPC (pgvector + FTS) + `search_knowledge` tool
+- [~] Grounded answers with citations (retrieval returns citations; full voice answer grounding/UI polish incomplete)
 
 ## Phase 3: Voice & Agent
-- [ ] Gemini Live native audio integration (ephemeral token flow)
-- [ ] Voice workspace UI (waveform, states, transcript, controls)
-- [ ] Interrupt/barge-in handling
-- [ ] Language preference and Hinglish/code-switch handling
-- [ ] Tool registry with validation, authz, audit, idempotency
-- [ ] Mandatory tools: search_knowledge, check_inventory, create_maintenance_ticket, create_work_order, log_machine_fault, get_ticket_status, get_equipment_history
-- [ ] Confirmation protocol for write actions
+- [~] Gemini Live native audio integration (ephemeral token + browser connect/mic/PCM playback scaffolding; unverified)
+- [~] Voice workspace UI (transcript/status/language/confirm/latency; waveform polish pending)
+- [~] Interrupt/barge-in handling (playback stop + interrupt signal; live timing unverified)
+- [~] Language preference and Hinglish/code-switch handling (prompt/UI; real multilingual verification pending)
+- [x] Tool registry with validation, authz, audit, idempotency
+- [x] Mandatory tools implemented server-side
+- [x] Confirmation protocol for write actions (propose/confirm APIs + UI)
 
 ## Phase 4: Product UI
-- [ ] Landing page
-- [ ] Auth/onboarding
-- [ ] Main voice workspace
-- [ ] Knowledge explorer
-- [ ] Inventory dashboard
-- [ ] Maintenance dashboard
-- [ ] Work-order management
-- [ ] Admin dashboard
-- [ ] Analytics dashboard + ROI calculator
-- [ ] Demo mode with seeded accounts/data
+- [x] Landing page
+- [~] Auth/onboarding (sign-in only; recovery/onboarding pending)
+- [~] Main voice workspace (functional scaffold; live verified audio pending)
+- [~] Knowledge explorer (list + upload scaffold)
+- [~] Inventory dashboard (DB-backed when configured)
+- [~] Maintenance dashboard (DB-backed when configured)
+- [~] Work-order management (DB-backed when configured)
+- [~] Admin dashboard (audit preview; CRUD/config incomplete)
+- [~] Analytics dashboard + ROI calculator (static/transparent placeholder; real metrics pending)
+- [!] Demo mode with seeded accounts/data fully provisioned
 
 ## Phase 5: Quality & Deployment
-- [ ] Unit/integration/e2e/security/accessibility tests
-- [ ] Latency and performance instrumentation
-- [ ] Security hardening and audit
-- [ ] Vercel deployment config
-- [ ] README/DEPLOYMENT/SECURITY/TESTING docs
+- [~] Tests: lint/build/unit pass locally; integration/e2e/security/a11y/load missing
+- [~] Latency and performance instrumentation (basic client markers; full instrumentation pending)
+- [~] Security hardening and audit (baseline; live audit pending)
+- [~] Vercel deployment config/docs present
+- [x] README/DEPLOYMENT/SECURITY/TESTING docs created
 - [!] Live deployment verification (requires credentials)
 
 ## External Dependencies / Blockers
 - [!] Supabase project URL, anon key, service role key
 - [!] Gemini API key for Live API and embeddings
-- [!] Vercel deployment token/project linkage (if deploying from CLI)
+- [!] Vercel deployment token/project linkage
 - [!] Optional Google OAuth credentials
+
+## Verification Snapshot (local, this environment)
+- `npm run lint`: pass
+- `npm run build`: pass
+- `npm run test`: pass (2 tests)
 
 ## Notes
 - No secrets committed.
-- Mock integrations must be clearly labeled; core voice/retrieval/DB actions must be real when credentials are provided.
+- Do not claim live voice/RLS/deployment verified without credentialed runtime evidence.
 - Demo data is simulated and labeled.
