@@ -1,12 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
-import { getEnv } from "@/lib/env";
+import { getEnv, getSupabaseServiceKey } from "@/lib/env";
 
 export function createAdminClient() {
   const env = getEnv();
-  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+  const key = getSupabaseServiceKey();
+  if (!env.NEXT_PUBLIC_SUPABASE_URL || !key) {
     throw new Error("Supabase service env is not configured");
   }
-  return createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient(env.NEXT_PUBLIC_SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

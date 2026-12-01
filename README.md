@@ -40,8 +40,8 @@ Kaarya AI is a voice-first enterprise knowledge and decision agent for manufactu
    ```
 3. Fill required values:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`, server only)
    - `GEMINI_API_KEY`
 4. Apply Supabase migrations in order from `supabase/migrations/`.
 5. Run seed: `supabase/seed/seed.sql`.

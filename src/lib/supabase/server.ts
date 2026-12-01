@@ -1,14 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { getEnv } from "@/lib/env";
+import { getEnv, getSupabaseBrowserKey } from "@/lib/env";
 
 export async function createClient() {
   const env = getEnv();
-  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  const key = getSupabaseBrowserKey();
+  if (!env.NEXT_PUBLIC_SUPABASE_URL || !key) {
     throw new Error("Supabase server env is not configured");
   }
   const cookieStore = await cookies();
-  return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, key, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

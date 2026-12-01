@@ -4,8 +4,8 @@
 1. Create a Supabase project.
 2. Get Project URL and keys from Project Settings > API:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (server only)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`, server only)
 3. In SQL editor, run migrations in order:
    - `supabase/migrations/0001_extensions_and_enums.sql`
    - `0002_core_schema.sql`

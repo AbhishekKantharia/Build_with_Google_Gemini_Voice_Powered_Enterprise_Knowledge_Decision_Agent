@@ -20,8 +20,8 @@ The application code is deployed. Supabase/Gemini runtime credentials are not co
 Set these in Vercel (Preview + Production) from `.env.example`:
 - `NEXT_PUBLIC_APP_URL`
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+- `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`)
 - `GEMINI_API_KEY`
 - `GEMINI_LIVE_MODEL`
 - `GEMINI_EMBEDDING_MODEL`

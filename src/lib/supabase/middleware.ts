@@ -1,17 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getEnv } from "@/lib/env";
+import { getEnv, getSupabaseBrowserKey } from "@/lib/env";
 
 const PROTECTED_PREFIXES = ["/app", "/admin", "/api/protected"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const env = getEnv();
-  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  const key = getSupabaseBrowserKey();
+  if (!env.NEXT_PUBLIC_SUPABASE_URL || !key) {
     return response;
   }
 
-  const supabase = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  const supabase = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
