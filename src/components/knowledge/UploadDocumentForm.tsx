@@ -37,7 +37,7 @@ export function UploadDocumentForm() {
       </div>
       <button disabled={loading} className="rounded-lg bg-cyan-400 px-3 py-2 text-sm font-medium text-slate-950 disabled:opacity-60">{loading ? "Uploading..." : "Upload & Index"}</button>
       {status && <p className="text-xs text-slate-300">{status}</p>}
-      <p className="text-[11px] text-slate-500">Supported extraction: txt/md/csv. PDF/DOCX require parser deps/runtime; files are recorded with warnings in this scaffold.</p>
+      <p className="text-[11px] text-slate-500">Supported extraction: txt, md, csv, pdf, docx. Extraction/indexing status is reported after upload.</p>
     </form>
   );
 }

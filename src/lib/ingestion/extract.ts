@@ -1,23 +1,55 @@
 export type ExtractResult = { text: string; warnings: string[] };
 
+async function extractPdf(buffer: Buffer): Promise<string> {
+  // pdf-parse v2 exports PDFParse class
+  const mod = await import("pdf-parse");
+  const PDFParse = (mod as unknown as { PDFParse: new (opts: { data: Uint8Array }) => { getText: () => Promise<{ text: string }>; destroy?: () => Promise<void> } }).PDFParse;
+  const parser = new PDFParse({ data: new Uint8Array(buffer) });
+  try {
+    const result = await parser.getText();
+    return result.text || "";
+  } finally {
+    await parser.destroy?.();
+  }
+}
+
+async function extractDocx(buffer: Buffer): Promise<string> {
+  const mammoth = await import("mammoth");
+  const result = await mammoth.extractRawText({ buffer });
+  return result.value || "";
+}
+
 export async function extractTextFromFile(file: File): Promise<ExtractResult> {
   const name = file.name.toLowerCase();
   const type = (file.type || "").toLowerCase();
   const warnings: string[] = [];
+  const buffer = Buffer.from(await file.arrayBuffer());
 
   if (type.includes("text/plain") || name.endsWith(".txt") || name.endsWith(".md") || type.includes("markdown")) {
-    return { text: await file.text(), warnings };
+    return { text: buffer.toString("utf-8"), warnings };
   }
   if (type.includes("text/csv") || name.endsWith(".csv")) {
-    return { text: await file.text(), warnings };
+    return { text: buffer.toString("utf-8"), warnings };
   }
   if (type.includes("pdf") || name.endsWith(".pdf")) {
-    warnings.push("PDF parsing requires a parser dependency/server runtime configuration; stored without extracted text in this scaffold.");
-    return { text: "", warnings };
+    try {
+      const text = await extractPdf(buffer);
+      if (!text.trim()) warnings.push("PDF parsed but no extractable text found.");
+      return { text, warnings };
+    } catch (e) {
+      warnings.push(`PDF extraction failed: ${e instanceof Error ? e.message : "unknown error"}`);
+      return { text: "", warnings };
+    }
   }
   if (name.endsWith(".docx") || type.includes("wordprocessingml")) {
-    warnings.push("DOCX parsing requires a parser dependency; stored without extracted text in this scaffold.");
-    return { text: "", warnings };
+    try {
+      const text = await extractDocx(buffer);
+      if (!text.trim()) warnings.push("DOCX parsed but no extractable text found.");
+      return { text, warnings };
+    } catch (e) {
+      warnings.push(`DOCX extraction failed: ${e instanceof Error ? e.message : "unknown error"}`);
+      return { text: "", warnings };
+    }
   }
   warnings.push(`Unsupported file type for extraction: ${file.type || name}`);
   return { text: "", warnings };

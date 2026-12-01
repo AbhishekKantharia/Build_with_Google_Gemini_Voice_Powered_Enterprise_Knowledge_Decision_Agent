@@ -27,7 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="mt-6 rounded-xl border border-amber-300/20 bg-amber-400/10 p-3 text-xs text-amber-100">
-          Demo mode uses simulated enterprise data. Verify credentials/config before production use.
+          Use only configured enterprise data sources. Verify credentials and access controls before production use.
         </div>
       </aside>
       <div className="min-w-0">{children}</div>

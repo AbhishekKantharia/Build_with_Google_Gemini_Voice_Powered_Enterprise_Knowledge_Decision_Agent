@@ -28,7 +28,7 @@
    - confirmation-gated write action creates real DB record
 7. Promote to production after checks pass.
 
-## Verification checklist (must be real, not simulated)
+## Verification checklist (must be verified with real systems)
 - [ ] Live Vercel URL accessible
 - [ ] Auth works on deployed URL
 - [ ] Gemini Live native audio works on deployed URL

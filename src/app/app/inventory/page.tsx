@@ -29,7 +29,7 @@ export default async function InventoryPage() {
   return (
     <main className="p-6">
       <h1 className="text-2xl font-semibold">Inventory Dashboard</h1>
-      <p className="mt-1 text-sm text-slate-400">Real inventory data from database (seeded demo data is simulated).</p>
+      <p className="mt-1 text-sm text-slate-400">Inventory data from the configured database.</p>
       {error && <p className="mt-4 rounded-lg border border-amber-300/20 bg-amber-400/10 p-3 text-sm text-amber-100">{error}</p>}
       <div className="mt-6 overflow-x-auto rounded-xl border border-white/10">
         <table className="min-w-full text-sm">

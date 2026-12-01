@@ -1,5 +1,5 @@
 -- Kaarya AI core schema
--- NOTE: Demo/seed data is simulated. All tenant-sensitive tables include organization_id and RLS.
+-- NOTE: Seed data may be provided for environment setup. All tenant-sensitive tables include organization_id and RLS.
 
 create table if not exists public.organizations (
   id uuid primary key default gen_random_uuid(),

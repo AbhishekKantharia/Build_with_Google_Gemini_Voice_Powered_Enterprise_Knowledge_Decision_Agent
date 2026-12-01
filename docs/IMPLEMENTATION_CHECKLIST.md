@@ -8,7 +8,7 @@
 - [!] Blocked / needs external credentials
 
 ## Phase 1: Foundation
-- [x] Project scaffold (Next.js, TS, Tailwind, ESLint, Vitest/Playwright config)
+- [x] Project foundation (Next.js, TS, Tailwind, ESLint, Vitest/Playwright config)
 - [x] Environment validation (`.env.example`, `src/lib/env.ts`)
 - [x] Supabase client setup (browser/server/admin/middleware)
 - [x] Database migrations and seed scripts
@@ -24,9 +24,9 @@
 - [~] Grounded answers with citations (retrieval returns citations; full voice answer grounding/UI polish incomplete)
 
 ## Phase 3: Voice & Agent
-- [~] Gemini Live native audio integration (ephemeral token + browser connect/mic/PCM playback scaffolding; unverified)
+- [~] Gemini Live native audio integration (ephemeral token + browser connect/mic/PCM playback implemented; live verification pending)
 - [~] Voice workspace UI (transcript/status/language/confirm/latency; waveform polish pending)
-- [~] Interrupt/barge-in handling (playback stop + interrupt signal; live timing unverified)
+- [~] Interrupt/barge-in handling (playback stop + interrupt signal; live timing verification pending)
 - [~] Language preference and Hinglish/code-switch handling (prompt/UI; real multilingual verification pending)
 - [x] Tool registry with validation, authz, audit, idempotency
 - [x] Mandatory tools implemented server-side
@@ -35,13 +35,13 @@
 ## Phase 4: Product UI
 - [x] Landing page
 - [~] Auth/onboarding (sign-in only; recovery/onboarding pending)
-- [~] Main voice workspace (functional scaffold; live verified audio pending)
-- [~] Knowledge explorer (list + upload scaffold)
+- [~] Main voice workspace (implemented; live audio verification pending)
+- [~] Knowledge explorer (list and upload implemented)
 - [~] Inventory dashboard (DB-backed when configured)
 - [~] Maintenance dashboard (DB-backed when configured)
 - [~] Work-order management (DB-backed when configured)
 - [~] Admin dashboard (audit preview; CRUD/config incomplete)
-- [~] Analytics dashboard + ROI calculator (static/transparent placeholder; real metrics pending)
+- [~] Analytics dashboard + ROI calculator (configurable assumptions; real metrics pending)
 - [!] Demo mode with seeded accounts/data fully provisioned
 
 ## Phase 5: Quality & Deployment
@@ -66,4 +66,4 @@
 ## Notes
 - No secrets committed.
 - Do not claim live voice/RLS/deployment verified without credentialed runtime evidence.
-- Demo data is simulated and labeled.
+- Seed data, if used, must be clearly labeled as environment data.

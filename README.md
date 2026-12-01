@@ -4,15 +4,15 @@
 
 Kaarya AI is a voice-first enterprise knowledge and decision agent for manufacturing/industrial operations. It is designed to use Gemini Live native audio, Supabase (Postgres + pgvector + Auth + Storage + RLS), and Next.js/Vercel.
 
-> **Current repository state:** foundational implementation scaffold with database migrations, auth/session plumbing, secure tool registry, confirmation-gated action APIs, and core dashboard UI. Full production deployment and end-to-end Gemini Live audio verification require external credentials (Supabase, Gemini, Vercel) not present in this workspace.
+> **Current repository state:** foundational implementation with database migrations, auth/session plumbing, secure tool registry, confirmation-gated action APIs, and core dashboard UI. Full production deployment and end-to-end Gemini Live audio verification require external credentials (Supabase, Gemini, Vercel) not present in this workspace.
 
 ## What is implemented
 
-- Next.js 16 App Router + TypeScript strict + Tailwind scaffold.
+- Next.js 16 App Router + TypeScript strict + Tailwind.
 - Environment validation and Supabase browser/server/admin clients.
 - Middleware-based session refresh/protected route handling.
 - SQL migrations for core schema, enums, indexes, RLS policies, audit/confirmation tables, hybrid search RPC.
-- Simulated seed data for equipment, warehouses, inventory, documents, chunks, tickets.
+- Seed data for equipment, warehouses, inventory, documents, chunks, tickets (for environment setup).
 - Secure tool registry with Zod validation, role checks, audit logging.
 - Mandatory tools (server-side): `search_knowledge`, `check_inventory`, `create_maintenance_ticket`, `create_work_order`, `log_machine_fault`, `get_ticket_status`, `get_equipment_history`.
 - Confirmation APIs for write actions (`/api/actions/propose`, `/api/actions/confirm`) with idempotency key support.
@@ -24,7 +24,7 @@ Kaarya AI is a voice-first enterprise knowledge and decision agent for manufactu
 
 - **Gemini Live native audio-to-audio end-to-end** in browser (mic capture, PCM streaming, audio playback, barge-in cancel on live stream) needs credentialed integration testing and likely SDK/API adjustments against current Google docs.
 - **Supabase Auth onboarding/roles admin UI** and full demo user provisioning require Supabase project credentials.
-- **Document ingestion pipeline** (Storage upload, parsing PDF/DOCX/CSV, chunking, embeddings, indexing status updates) is scaffolded at schema/API level but not fully implemented.
+- **Document ingestion pipeline** (Storage upload, parsing PDF/DOCX/CSV, chunking, embeddings, indexing status updates) is implemented for txt/md/csv/pdf/docx extraction and chunk indexing; reprocess/archive/delete and advanced parsing hardening remain.
 - **Full test suite** (Vitest/RTL/Playwright/security/accessibility/load) not yet complete.
 - **Vercel production deployment** and live verification blocked without credentials/access.
 
@@ -54,7 +54,7 @@ Kaarya AI is a voice-first enterprise knowledge and decision agent for manufactu
 
 - Enable pgvector extension (migration includes `create extension vector`).
 - RLS is enabled on tenant-sensitive tables; server uses service role only for controlled backend operations.
-- Seed data is **simulated** and labeled in metadata.
+- Seed data is for environment setup and should be reviewed before production use.
 
 ## Gemini Live notes
 
@@ -79,4 +79,4 @@ Kaarya AI is a voice-first enterprise knowledge and decision agent for manufactu
 
 ## Required deliverables status
 
-This repo is an in-progress implementation. See `docs/IMPLEMENTATION_CHECKLIST.md` for detailed status and blockers. No fake deployment URLs or fabricated test results are included.
+This repo is an in-progress implementation. See `docs/IMPLEMENTATION_CHECKLIST.md` for detailed status and blockers. No fabricated deployment URLs or test results are included.

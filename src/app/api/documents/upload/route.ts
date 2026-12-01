@@ -83,7 +83,7 @@ export async function POST(req: Request) {
           section: null,
           page: null,
           embedding,
-          metadata: { simulated: false },
+          metadata: { source: "upload", indexedAt: new Date().toISOString() },
         });
       }
       const { error: chunkErr } = await db.from("document_chunks").insert(rows);

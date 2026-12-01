@@ -120,8 +120,39 @@ export function VoiceWorkspace() {
               setStatus("listening");
             }
             if (msg.toolCall?.functionCalls?.length) {
-              // Tool calling from Live model can be bridged here; for now log clearly.
-              push("system", `Live tool call received (${msg.toolCall.functionCalls.length}). Tool bridge execution is not fully wired in this scaffold.`);
+              const fnCalls = msg.toolCall.functionCalls;
+              const responses = [];
+              for (const fc of fnCalls) {
+                const name = fc.name || "";
+                const args = (fc.args || {}) as Record<string, unknown>;
+                try {
+                  if (["create_maintenance_ticket", "create_work_order", "log_machine_fault"].includes(name)) {
+                    const propose = await fetch("/api/actions/propose", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ name, input: { ...args, idempotencyKey: args.idempotencyKey || crypto.randomUUID() }, readbackText: `Confirm action: ${name}` }),
+                    });
+                    const pj = await propose.json();
+                    if (propose.ok) {
+                      setPendingAction({ id: pj.confirmation.id, toolName: pj.confirmation.tool_name, readbackText: pj.confirmation.readback_text, proposedInput: pj.confirmation.proposed_input });
+                      responses.push({ id: fc.id, name, response: { status: "confirmation_required", confirmationId: pj.confirmation.id } });
+                    } else {
+                      responses.push({ id: fc.id, name, response: { error: pj.error || "proposal_failed" } });
+                    }
+                  } else {
+                    const res = await fetch("/api/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, input: args }) });
+                    const json = await res.json();
+                    responses.push({ id: fc.id, name, response: res.ok ? { ok: true, data: json.data } : { error: json.error || "tool_failed" } });
+                  }
+                } catch (e) {
+                  responses.push({ id: fc.id, name, response: { error: e instanceof Error ? e.message : "tool_error" } });
+                }
+              }
+              try {
+                sessionRef.current?.sendToolResponse({ functionResponses: responses.map((r) => ({ id: r.id, name: r.name, response: r.response })) });
+              } catch (e) {
+                push("system", `Failed to send tool response: ${e instanceof Error ? e.message : "unknown error"}`);
+              }
             }
           },
           onerror: (e: ErrorEvent) => {
@@ -213,46 +244,39 @@ export function VoiceWorkspace() {
         setLatency((l) => ({ ...l, lastMs: Math.round(performance.now() - t0) }));
         return;
       }
-      // Fallback: local intent routing to backend tools (works without Live session)
-      const lower = text.toLowerCase();
-      if (lower.includes("stock") || lower.includes("inventory") || lower.includes("available")) {
-        const partName = lower.includes("cooling fan") ? "Cooling Fan" : lower.includes("bearing") ? "Motor Bearing" : lower.includes("sensor") ? "Temperature Sensor" : "Cooling Fan";
-        const res = await fetch("/api/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "check_inventory", input: { partName } }) });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Inventory check failed");
-        const item = json.data?.items?.[0];
-        push("assistant", item ? `${item.part_name} (${item.part_number}) ka available stock ${item.available_quantity} hai, reserved ${item.reserved_quantity}. Warehouse: ${item.warehouses?.name || "N/A"}.` : "Mujhe is part ka inventory record nahi mila. Kripya part number confirm karein.");
-      } else if (lower.includes("ticket") && (lower.includes("create") || lower.includes("raise") || lower.includes("kar do") || lower.includes("banao"))) {
-        const equipmentCode = lower.includes("machine 4") || lower.includes("m-004") ? "M-004" : "M-004";
-        const problem = text;
-        const propose = await fetch("/api/actions/propose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-          name: "create_maintenance_ticket",
-          input: { equipmentCode, problemDescription: problem, priority: "high", department: "Utilities", idempotencyKey: crypto.randomUUID() },
-          readbackText: `${equipmentCode} ke liye high-priority maintenance ticket create karna hai. Problem: ${problem}. Kya main ticket create kar doon?`
-        }) });
+
+      const history = messages
+        .filter((m) => m.role === "user" || m.role === "assistant")
+        .slice(-12)
+        .map((m) => ({ role: m.role as "user" | "assistant", text: m.text }));
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, language, history }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Chat request failed");
+      push("assistant", json.text || "No response generated.");
+
+      const proposal = Array.isArray(json.proposals) ? json.proposals[0] : null;
+      if (proposal?.name && proposal?.input) {
+        const inputObj = proposal.input as Record<string, unknown>;
+        if (!inputObj.idempotencyKey) inputObj.idempotencyKey = crypto.randomUUID();
+        const propose = await fetch("/api/actions/propose", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: proposal.name,
+            input: inputObj,
+            readbackText: `Confirm action: ${proposal.name}. Please approve or cancel.`,
+          }),
+        });
         const pj = await propose.json();
-        if (!propose.ok) throw new Error(pj.error || "Proposal failed");
-        setPendingAction({ id: pj.confirmation.id, toolName: pj.confirmation.tool_name, readbackText: pj.confirmation.readback_text, proposedInput: pj.confirmation.proposed_input });
-        push("assistant", pj.confirmation.readback_text || "Action confirmation required.");
-      } else if (lower.includes("status") && lower.includes("mt-")) {
-        const m = text.match(/mt-\d+/i);
-        const ticketNumber = m ? m[0].toUpperCase() : "MT-1001";
-        const res = await fetch("/api/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "get_ticket_status", input: { ticketNumber } }) });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Ticket lookup failed");
-        const t = json.data.ticket;
-        push("assistant", `${t.ticket_number} ka status ${t.status} hai (priority: ${t.priority}). Equipment: ${t.equipment?.equipment_code} ${t.equipment?.name || ""}.`);
-      } else if (lower.includes("overheat") || lower.includes("machine 4") || lower.includes("m-004")) {
-        const res = await fetch("/api/tools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "search_knowledge", input: { query: text, limit: 5 } }) });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Knowledge search failed");
-        const top = (json.data?.results || []).slice(0, 3) as Array<{ documentName: string; page?: number }>;
-        const cite = top.map((r) => `${r.documentName}${r.page ? ` p.${r.page}` : ""}`).join(", ");
-        push("assistant", top.length
-          ? `M-004 overheating ke liye: cooling fan CF-404, airflow blockage, coolant flow, aur temperature sensor TS-550 check karein. Agar temperature 95C se upar jaye to shutdown/escalation follow karein. Sources: ${cite}.`
-          : "Mujhe authorized sources mein is query ka verified answer nahi mila. Kripya equipment code ya issue detail clarify karein.");
-      } else {
-        push("assistant", "Main aapki madad kar sakta hoon: knowledge search, inventory check, ticket/work order/fault actions. Example: 'Machine 4 overheat kyun ho rahi hai?' ya 'Cooling fan ka stock check karo'.");
+        if (propose.ok) {
+          setPendingAction({ id: pj.confirmation.id, toolName: pj.confirmation.tool_name, readbackText: pj.confirmation.readback_text, proposedInput: pj.confirmation.proposed_input });
+        } else {
+          push("system", `Action proposal failed: ${pj.error || "unknown error"}`);
+        }
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Request failed";
