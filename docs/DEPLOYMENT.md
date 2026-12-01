@@ -1,39 +1,45 @@
 # Deployment (Kaarya AI)
 
-## Status
-**Not deployed from this environment.** No Vercel/Supabase/Gemini credentials are available here, so live deployment and deployed verification are blocked.
+## Current deployment
+- Vercel project: `gallagherandmohan/kaarya-ai`
+- Production URL: https://kaarya-ai-lemon.vercel.app
+- Deployment ID: `dpl_B18PjqwCaLj9v39b82Pz4nCSLhya`
+- Inspector: https://vercel.com/gallagherandmohan/kaarya-ai/B18PjqwCaLj9v39b82Pz4nCSLhya
+- Build: passed on Vercel (Next.js 16.4.6, 20 static pages generated)
+- `/api/health`: reachable, reports `supabaseConfigured:false` and `geminiConfigured:false`
+- Security headers verified on production URL (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)
+
+The application code is deployed. Supabase/Gemini runtime credentials are not configured in this environment, so auth, RLS, live audio, embeddings, ingestion, and database writes cannot be verified until those env vars are added in Vercel and the database is migrated/seeded.
 
 ## Target
 - Frontend/API: Vercel (Next.js App Router)
 - Database/Auth/Storage: Supabase PostgreSQL
 - AI: Google Gemini Live API + embeddings
 
-## Prerequisites
-- Supabase project with URL, anon key, service role key.
-- Gemini API key with Live API access.
-- Vercel project linked to this repo.
+## Required runtime env vars
+Set these in Vercel (Preview + Production) from `.env.example`:
+- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `GEMINI_API_KEY`
+- `GEMINI_LIVE_MODEL`
+- `GEMINI_EMBEDDING_MODEL`
 
-## Steps
-1. Configure env vars in Vercel (Preview + Production) from `.env.example`.
-2. Apply Supabase migrations in `supabase/migrations/` in order.
-3. Run `supabase/seed/seed.sql`.
-4. Create demo Auth users and link `profiles` + `organization_members` roles.
-5. Create Supabase Storage bucket `documents` and apply storage policies/RLS.
-6. Deploy to Vercel preview, verify:
-   - `/api/health`
-   - sign-in/session
-   - DB-backed dashboards
-   - `/api/live/token` (authorized)
-   - voice workspace mic/audio on HTTPS
-   - confirmation-gated write action creates real DB record
-7. Promote to production after checks pass.
+## Remaining setup
+1. Apply Supabase migrations in `supabase/migrations/` in order.
+2. Run `supabase/seed/seed.sql` (environment seed data only).
+3. Create Auth users and link `profiles` + `organization_members` roles.
+4. Create Supabase Storage bucket `documents` and apply storage policies/RLS.
+5. Redeploy after env vars are set; Vercel will rebuild automatically on push or via `vercel deploy --prod`.
 
 ## Verification checklist (must be verified with real systems)
-- [ ] Live Vercel URL accessible
-- [ ] Auth works on deployed URL
+- [x] Live Vercel URL accessible
+- [x] Vercel production build succeeded
+- [x] Security headers present
+- [ ] Supabase auth works on deployed URL
 - [ ] Gemini Live native audio works on deployed URL
 - [ ] Knowledge retrieval returns citations from seeded docs
 - [ ] Confirmed ticket/work order/fault action persists in DB
 - [ ] Audit logs written
-- [ ] Security headers present
 - [ ] RLS/role checks verified

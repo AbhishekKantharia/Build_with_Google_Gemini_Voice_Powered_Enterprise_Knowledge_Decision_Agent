@@ -48,9 +48,9 @@
 - [~] Tests: lint/build/unit pass locally; integration/e2e/security/a11y/load missing
 - [~] Latency and performance instrumentation (basic client markers; full instrumentation pending)
 - [~] Security hardening and audit (baseline; live audit pending)
-- [~] Vercel deployment config/docs present
+- [x] Vercel production deployment (build succeeded: https://kaarya-ai-lemon.vercel.app)
 - [x] README/DEPLOYMENT/SECURITY/TESTING docs created
-- [!] Live deployment verification (requires credentials)
+- [!] Credentialed live verification on deployed URL (requires Supabase/Gemini env vars)
 
 ## External Dependencies / Blockers
 - [!] Supabase project URL, anon key, service role key

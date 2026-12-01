@@ -4,7 +4,7 @@
 
 Kaarya AI is a voice-first enterprise knowledge and decision agent for manufacturing/industrial operations. It is designed to use Gemini Live native audio, Supabase (Postgres + pgvector + Auth + Storage + RLS), and Next.js/Vercel.
 
-> **Current repository state:** foundational implementation with database migrations, auth/session plumbing, secure tool registry, confirmation-gated action APIs, and core dashboard UI. Full production deployment and end-to-end Gemini Live audio verification require external credentials (Supabase, Gemini, Vercel) not present in this workspace.
+> **Current deployment:** https://kaarya-ai-lemon.vercel.app (production build succeeded). The app is deployed, but runtime credentials for Supabase/Gemini are not configured on Vercel, so `/api/health` reports them as unavailable and credentialed features cannot be verified yet. See `docs/DEPLOYMENT.md`.
 
 ## What is implemented
 
@@ -26,7 +26,7 @@ Kaarya AI is a voice-first enterprise knowledge and decision agent for manufactu
 - **Supabase Auth onboarding/roles admin UI** and full demo user provisioning require Supabase project credentials.
 - **Document ingestion pipeline** (Storage upload, parsing PDF/DOCX/CSV, chunking, embeddings, indexing status updates) is implemented for txt/md/csv/pdf/docx extraction and chunk indexing; reprocess/archive/delete and advanced parsing hardening remain.
 - **Full test suite** (Vitest/RTL/Playwright/security/accessibility/load) not yet complete.
-- **Vercel production deployment** and live verification blocked without credentials/access.
+- **Credentialed live verification** on the deployed URL (auth, RLS, Gemini Live audio, DB writes, ingestion) is blocked until Supabase/Gemini env vars are configured in Vercel.
 
 ## Setup
 
@@ -76,7 +76,8 @@ Kaarya AI is a voice-first enterprise knowledge and decision agent for manufactu
 - `npm run start` - start production
 - `npm run lint` - lint
 - `npm run typecheck` - TypeScript checks
+- `npm run test` - Vitest unit tests
 
 ## Required deliverables status
 
-This repo is an in-progress implementation. See `docs/IMPLEMENTATION_CHECKLIST.md` for detailed status and blockers. No fabricated deployment URLs or test results are included.
+This repo is an in-progress implementation. See `docs/IMPLEMENTATION_CHECKLIST.md` for detailed status and blockers. The live deployment URL and build status above were verified from Vercel; credentialed runtime features are not claimed as verified.
